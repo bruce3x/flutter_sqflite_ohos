@@ -84,6 +84,33 @@ export class BeginImmediateHandler extends BaseSqlHandler {
 }
 
 /**
+ * 默认(DEFERRED)事务开始
+ *
+ * drift / sqflite 默认下发 `BEGIN TRANSACTION`(即 DEFERRED),之前只识别
+ * IMMEDIATE / EXCLUSIVE,纯 BEGIN 落到通用 executeSql,relationalStore 不认 raw
+ * 事务控制语句 → syntax error,事务开不了。这里补齐 DEFERRED 变体,与
+ * BeginImmediateHandler 一样映射到 db.beginTransaction()。
+ */
+export class BeginDeferredHandler extends BaseSqlHandler {
+  match(sql: string) {
+    const upperSql = sql.toUpperCase();
+    return upperSql === Constant.SQL_BEGIN ||
+           upperSql === Constant.SQL_BEGIN + ' TRANSACTION' ||
+           upperSql === Constant.SQL_BEGIN_DEFERRED ||
+           upperSql === Constant.SQL_BEGIN_DEFERRED + ' TRANSACTION';
+  }
+
+  execute(_sql: string, operation: Operation, db: relationalStore.RdbStore): boolean {
+    db.beginTransaction();
+    return true;
+  }
+
+  get needsPostProcess(): boolean {
+    return true;
+  }
+}
+
+/**
  * 提交事务
  */
 export class CommitHandler extends BaseSqlHandler {

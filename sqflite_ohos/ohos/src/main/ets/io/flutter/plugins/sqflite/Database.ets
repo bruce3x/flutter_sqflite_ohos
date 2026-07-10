@@ -28,6 +28,7 @@ import { BatchOperation } from './operation/BatchOperation';
 import { Any, Log } from '@ohos/flutter_ohos';
 import {
   AttachHandler,
+  BeginDeferredHandler,
   BeginExclusiveHandler,
   BeginImmediateHandler,
   CommitHandler,
@@ -64,6 +65,7 @@ export class Database {
   }
 
   private static handlers: ISqlHandler[] = [
+    new BeginDeferredHandler(),
     new BeginImmediateHandler(),
     new CommitHandler(),
     new RollbackHandler(),
