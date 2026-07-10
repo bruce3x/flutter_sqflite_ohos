@@ -78,10 +78,10 @@ export class Database {
     db?: relationalStore.RdbStore): Promise<void> {
     let code = err.code;
     let message = err.message;
-    if (code == Constant.RDB_ERROR_CODE_14800000) {
-      operation.success(null);
-      return;
-    } else if (code == Constant.RDB_ERROR_CODE_14800021) {
+    // 注意: 不要把 14800000(RDB Inner error/通用内部错误)当成功吞掉 ——
+    // 那会让真实写入失败被上报为 success(null),drift 以为提交成功 → 静默丢数据。
+    // 让它落到下面的通用 error 分支,失败要吵出来。
+    if (code == Constant.RDB_ERROR_CODE_14800021) {
       Database.handleTableOrSyntaxError(operation, message);
     } else if (code == Constant.RDB_ERROR_CODE_14800032) {
       await Database.handleConstraintViolation(operation, db);
