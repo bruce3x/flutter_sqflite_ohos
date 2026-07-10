@@ -115,7 +115,10 @@ export class BeginDeferredHandler extends BaseSqlHandler {
  */
 export class CommitHandler extends BaseSqlHandler {
   match(sql: string) {
-    return sql.toUpperCase() === Constant.SQL_COMMIT;
+    const upperSql = sql.toUpperCase();
+    // drift 默认下发 `COMMIT TRANSACTION`(带后缀),旧版只认 `COMMIT` → 事务提交不了
+    return upperSql === Constant.SQL_COMMIT ||
+           upperSql === Constant.SQL_COMMIT + ' TRANSACTION';
   }
 
   execute(sql: string, operation: Operation, db: relationalStore.RdbStore) {
@@ -133,7 +136,10 @@ export class CommitHandler extends BaseSqlHandler {
  */
 export class RollbackHandler extends BaseSqlHandler {
   match(sql: string) {
-    return sql.toUpperCase() === Constant.SQL_ROLLBACK;
+    const upperSql = sql.toUpperCase();
+    // drift 默认下发 `ROLLBACK TRANSACTION`(带后缀),旧版只认 `ROLLBACK` → 回滚失败
+    return upperSql === Constant.SQL_ROLLBACK ||
+           upperSql === Constant.SQL_ROLLBACK + ' TRANSACTION';
   }
 
   execute(sql: string, operation: Operation, db: relationalStore.RdbStore) {
