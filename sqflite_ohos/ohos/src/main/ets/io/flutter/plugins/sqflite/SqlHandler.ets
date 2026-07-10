@@ -165,7 +165,10 @@ export class BeginExclusiveHandler extends BaseSqlHandler {
     return upperSql === Constant.SQL_BEGIN_EXCLUSIVE || 
            upperSql === Constant.SQL_BEGIN_EXCLUSIVE + ' TRANSACTION';
   }
-  execute(_sql: string, operation: Operation, _db: relationalStore.RdbStore) {
+  execute(_sql: string, operation: Operation, db: relationalStore.RdbStore) {
+    // relationalStore 没有独立的 EXCLUSIVE 模式,统一映射到 beginTransaction();
+    // 之前这里只 return true 不真开事务 → 写入 autocommit、后续 COMMIT 无活动事务抛错
+    db.beginTransaction();
     return true;
   }
   get needsPostProcess(): boolean {
